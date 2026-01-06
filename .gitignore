@@ -1,0 +1,17 @@
+# Node
+node_modules/
+.env
+
+# Python
+__pycache__/
+.venv/
+
+# ML
+*.pkl
+*.pt
+*.h5
+data/
+
+# Editors
+.vscode/
+.idea/
