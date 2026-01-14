@@ -8,10 +8,3 @@ __pycache__/
 
 # ML
 *.pkl
-*.pt
-*.h5
-data/
-
-# Editors
-.vscode/
-.idea/

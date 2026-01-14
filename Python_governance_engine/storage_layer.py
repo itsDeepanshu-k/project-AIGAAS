@@ -1,0 +1,52 @@
+# storage_layer.py
+import os
+import logging
+from dotenv import load_dotenv
+from pymongo import MongoClient
+
+logger = logging.getLogger(__name__)
+load_dotenv()
+
+MONGO_URI = os.getenv("MONGO_URI")
+DB_NAME = "aigaas"
+COLLECTION_NAME = "predictions"
+
+_client = None
+_collection = None
+
+
+def get_collection():
+    """
+    Lazy MongoDB connection.
+    Connects only once and reuses the client.
+    """
+    global _client, _collection
+
+    if not MONGO_URI:
+        raise RuntimeError("MONGO_URI not found in environment variables")
+
+    if _collection is None:
+        try:
+            logger.info("Connecting to MongoDB Atlas...")
+            _client = MongoClient(MONGO_URI)
+            db = _client[DB_NAME]
+            _collection = db[COLLECTION_NAME]
+            logger.info("MongoDB connection established.")
+        except Exception as e:
+            logger.error(f"MongoDB connection failed: {str(e)}")
+            raise RuntimeError("Could not connect to MongoDB")
+
+    return _collection
+
+
+def save_prediction(record: dict):
+    """
+    Saves a prediction record into MongoDB.
+    DB failure should NOT crash prediction flow.
+    """
+    try:
+        collection = get_collection()
+        collection.insert_one(record)
+        logger.info("Prediction saved to MongoDB.")
+    except Exception as e:
+        logger.error(f"Failed to save prediction: {str(e)}")
