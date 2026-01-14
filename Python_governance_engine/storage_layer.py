@@ -1,4 +1,3 @@
-# storage_layer.py
 import os
 import logging
 from dotenv import load_dotenv
