@@ -5,8 +5,7 @@ from datetime import datetime
 
 from model_loader import get_model
 from validator import validate_input
-from storage_layer import save_prediction   
-
+ 
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,15 +16,17 @@ logger = logging.getLogger(__name__)
 MODEL_VERSION = "qa_v1_distilbert_squad"
 CONFIDENCE_THRESHOLD = 0.25   # Frontend flag threshold 
 
-# Core Prediction Function
+# Garbage tokens 
+GARBAGE_ANSWERS = {"", ".", ",", "?", "!", ":", ";"}
 
+# Core Prediction Function
 def predict_answer(question: str, context: str):
     """
     Validates input, runs inference, and returns a structured response
     with governance-ready metadata and confidence signals.
     """
 
-    
+ 
     validate_input(question, context)
 
     
@@ -43,16 +44,25 @@ def predict_answer(question: str, context: str):
 
 
     raw_score = float(result.get("score", 0.0))
-    answer = result.get("answer", "")
+    answer = str(result.get("answer", "")).strip()
 
-    # Signal-only 
-    low_confidence = raw_score < CONFIDENCE_THRESHOLD
+    garbage_detected = answer.lower() in GARBAGE_ANSWERS
+    if garbage_detected:
+        logger.warning(f"Garbage answer detected: '{answer}'")
+        answer = ""
+
+    low_confidence = (
+        raw_score < CONFIDENCE_THRESHOLD
+        or garbage_detected
+        or len(answer) < 2
+    )
+
     if low_confidence:
         logger.warning(
-            f"Low confidence detected | score={raw_score:.4f} | question='{question}'"
+            f"Low confidence detected | score={raw_score:.4f} | answer='{answer}'"
         )
 
-
+  
     response = {
         "request_id": str(uuid.uuid4()),
         "question": question,
@@ -64,16 +74,14 @@ def predict_answer(question: str, context: str):
         "timestamp": datetime.utcnow().isoformat()
     }
 
-
     db_record = {
         **response,
         "context_preview": context[:120],
-        "raw_score": raw_score
+        "raw_score": raw_score,
+        "garbage_detected": garbage_detected
     }
-    try:
-        save_prediction(db_record)
-    except Exception as e:
-        logger.error(f"Non-blocking DB save failed: {str(e)}")
+
+    
 
     logger.info(
         f"Request processed | id={response['request_id']} | "
