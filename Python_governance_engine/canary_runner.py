@@ -5,6 +5,7 @@ from canary_generator import generate_canary_prompts
 from predictor import predict_answer
 from gemini_judge import judge_bulk_answers
 from storage_layer import save_prediction
+from metrics.bertscore_metrics import compute_bertscore_batch
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +61,20 @@ def run_canary_cycle():
             raise RuntimeError("All inferences failed — no predictions generated")
 
         logger.info(" Local inference completed")
+                # -------------------------------
+        # 🧠 BERTScore Batch Computation
+        # -------------------------------
+
+        model_answers = [p["model_answer"] for p in predictions]
+        ideal_answers = [p["ideal_answer"] for p in predictions]
+
+        bert_scores = compute_bertscore_batch(
+            candidates=model_answers,
+            references=ideal_answers
+        )
+
+        logger.info("🧠 BERTScore computation completed")
+
 #Audit
         logger.info(" Starting bulk Gemini audit")
         judgments = judge_bulk_answers(predictions)
@@ -100,6 +115,7 @@ def run_canary_cycle():
                 **pred,
                 "is_correct": judgment["is_correct"],
                 "similarity": judgment["similarity"],
+                "bert_similarity": bert_scores[predictions.index(pred)],
                 "audit_reason": judgment["reason"],
                 "pipeline": "bulk_canary",
                 "judge": "gemini",

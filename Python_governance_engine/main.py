@@ -1,32 +1,25 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
 from predictor import predict_answer
 from canary_runner import run_canary_cycle
 from storage_layer import save_prediction
+from metrics.realtime_metrics import compute_realtime_metrics
+from metrics.governance_metrics import compute_governance_metrics
+from metrics.drifts_metrics import compute_drift_metrics
+from metrics.bias_metrics import compute_bias_metrics
 
 app = FastAPI(title="AIGaaS – Phase 1 QA Engine")
-
-
 class QARequest(BaseModel):
     question: str
     context: str
-
-
 @app.get("/health")
 def health():
     return {"status": "ok"}
-
-
-# ------------------------
-# User Prediction Endpoint
-# ------------------------
+#End points
 @app.post("/predict")
 def predict(req: QARequest):
     try:
         response = predict_answer(req.question, req.context)
-
-        # ✅ Persist ONLY user traffic here
         try:
             save_prediction({
                 **response,
@@ -45,9 +38,6 @@ def predict(req: QARequest):
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
-# ------------------------
-# Canary Governance Runner
-# ------------------------
 @app.post("/run-canary")
 def run_canary():
     try:
@@ -57,3 +47,26 @@ def run_canary():
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+@app.get("/metrics/realtime")
+def realtime_metrics():
+    return compute_realtime_metrics()
+
+
+@app.get("/metrics/governance")
+def governance_metrics():
+    return compute_governance_metrics()
+
+@app.get("/metrics/drift")
+def drift_metrics():
+    try:
+        return compute_drift_metrics()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+@app.get("/metrics/bias")
+def bias_metrics():
+    try:
+        return compute_bias_metrics()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+#what if we send the alerts to email 

@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 MAX_RETRIES = 3
 RETRY_DELAY_SEC = 3
 
-CANARY_BATCH_SIZE =100
+CANARY_BATCH_SIZE =20
 
 PROMPT_TEMPLATE = f"""
 You are generating automated test data for an AI Governance system.

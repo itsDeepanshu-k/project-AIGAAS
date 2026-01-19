@@ -49,3 +49,24 @@ def save_prediction(record: dict):
         logger.info("Prediction saved to MongoDB.")
     except Exception as e:
         logger.error(f"Failed to save prediction: {str(e)}")
+
+from pymongo import DESCENDING
+
+def fetch_recent_predictions(limit: int = 200):
+    """
+    Fetch latest governance records for metrics calculation.
+    """
+    try:
+        collection = get_collection()
+        cursor = (
+            collection
+            .find({})
+            .sort("timestamp", DESCENDING)
+            .limit(limit)
+        )
+        return list(cursor)
+    except Exception as e:
+        logger.error(f"Failed to fetch predictions: {str(e)}")
+        return []
+def get_db_collection():
+    return get_collection()
