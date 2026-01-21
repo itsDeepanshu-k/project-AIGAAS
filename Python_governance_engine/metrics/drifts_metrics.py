@@ -132,5 +132,5 @@ def compute_drift_metrics():
         "risk_level": drift_risk
     }
 
-    logger.info("📉 Drift metrics computed successfully")
+    logger.info(" Drift metrics computed successfully")
     return metrics

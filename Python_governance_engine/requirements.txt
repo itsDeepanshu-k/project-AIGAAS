@@ -2,3 +2,10 @@ transformers
 torch
 fastapi
 uvicorn
+pymongo
+python-dotenv
+bert-score
+google-generativeai
+huggingface-hub
+numpy
+scipy

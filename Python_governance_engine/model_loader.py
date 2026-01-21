@@ -18,12 +18,12 @@ def get_model():
         try:
             # Auto-select device
             if torch.cuda.is_available():
-                device = 0   # First GPU
+                device = 0   # GPU
                 device_name = torch.cuda.get_device_name(0)
-                logger.info(f"🚀 Using GPU: {device_name}")
+                logger.info(f" Using GPU: {device_name}")
             else:
                 device = -1  # CPU
-                logger.warning("⚠️ GPU not available, falling back to CPU")
+                logger.warning(" GPU not available, falling back to CPU")
 
             qa_pipeline = pipeline(
                 "question-answering",
