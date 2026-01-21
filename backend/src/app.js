@@ -4,6 +4,7 @@ const connectDB = require("./config/db");
 
 const monitoringRoutes = require("./routers/monitoring.routes");
 const canaryRoutes = require("./routers/canary.routes");
+const verifyClerkToken = require("./middlewares/auth.js");
 
 const app = express();
 
@@ -18,7 +19,7 @@ connectDB();
 // app.use("/api/canary", canaryRoutes);
 
 //test
-app.get("/health", (req, res) => {
+app.get("/health", verifyClerkToken, (req, res) => {
   res.json({ status: "AIGAAS Control Plane OK" });
 });
 
