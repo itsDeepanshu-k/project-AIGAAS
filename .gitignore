@@ -1,6 +1,7 @@
 # Node
 node_modules/
 .env
+logs/
 
 # Python
 __pycache__/
