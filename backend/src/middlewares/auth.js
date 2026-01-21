@@ -3,11 +3,13 @@ const jwt = require("jsonwebtoken");
 const jwksClient = require("jwks-rsa");
 
 const client = jwksClient({
-  jwksUri: "https://api.clerk.dev/v1/jwks",
+  jwksUri: process.env.JWKS_URI,
+  cache: true, // save keys in cache
+  rateLimit: true, // block req that exceed rate limit
+  jwksRequestsPerMinute: 5, // 5 requests per minute
 });
 
-function getKey(header, callback) {
-  //Finder public key
+function getKey(header, callback) {//get public key
   client.getSigningKey(header.kid, function (err, key) {
     const signingKey = key.getPublicKey();
     callback(null, signingKey);
@@ -30,18 +32,18 @@ const verifyClerkToken = (req, res, next) => {
 
   const token = req.headers.authorization?.split(" ")[1];
   if (!token) {
-    console.log("Token not found!");
-    return res.status(401).json({ message: "No token" });
+    console.log("Auth attempt failed: No token provided");
+    return res.status(401).json({ message: "Authentication required" });
   }
 
-  jwt.verify(token, getKey, {}, (err, decoded) => {
+  jwt.verify(token, getKey, { algorithms: ["RS256"] }, (err, decoded) => {
     if (err) {
       //if error in verification means user is unauthorized or token is invalid
-      console.log("Unauthorized!");
+      console.log("JWT Verification Error:", err.message);
       return res.status(401).json({ message: "Invalid token" });
     }
     req.user = decoded;
-    console.log("Logged in User: ",req.user);
+    console.log("User authenticated successfully",req.user);
     next();
   });
 };
