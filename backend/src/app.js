@@ -15,12 +15,12 @@ app.use(express.json());
 connectDB();
 
 //Router
-// app.use("/api/monitoring", monitoringRoutes);
-// app.use("/api/canary", canaryRoutes);
-
-//test
-app.get("/health", verifyClerkToken, (req, res) => {
+app.get("/health", verifyClerkToken, (req, res) => {//test
   res.json({ status: "AIGAAS Control Plane OK" });
 });
+
+app.use("/api/monitoring", monitoringRoutes);
+// app.use("/api/canary", canaryRoutes);
+
 
 module.exports = app;

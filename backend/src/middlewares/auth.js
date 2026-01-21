@@ -1,4 +1,4 @@
-//Clerk based auth
+//Clerk based auth (working checked)
 const jwt = require("jsonwebtoken");
 const jwksClient = require("jwks-rsa");
 const logger = require("../utils/logger");
