@@ -22,8 +22,9 @@ app.get("/health", verifyClerkToken, (req, res) => {//test
 
 app.use("/api/monitoring", monitoringRoutes);
 app.use("/api/canary", canaryRoutes);
-
 app.use("/api/models", modelRoutes);
+app.use("/api/risk", require("./routers/risk.routes.js"));
+app.use("/api/alerts", require("./routers/alerts.routes"));
 
 
 module.exports = app;
