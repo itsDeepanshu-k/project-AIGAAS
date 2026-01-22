@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const monitoringRoutes = require("./routers/monitoring.routes");
 const canaryRoutes = require("./routers/canary.routes");
 const verifyClerkToken = require("./middlewares/auth.js");
+const modelRoutes = require("./routers/models.routes");
 
 const app = express();
 
@@ -20,7 +21,9 @@ app.get("/health", verifyClerkToken, (req, res) => {//test
 });
 
 app.use("/api/monitoring", monitoringRoutes);
-// app.use("/api/canary", canaryRoutes);
+app.use("/api/canary", canaryRoutes);
+
+app.use("/api/models", modelRoutes);
 
 
 module.exports = app;

@@ -24,7 +24,8 @@ const verifyClerkToken = (req, res, next) => {
     logger.info("⚠️ Testing Mode Active: Bypassing Clerk Auth");
     // dummy user
     req.user = {
-      id: "test_123",
+      id : "test_123", //id for user 
+      org_id: "test_GPT123",
       email: "testuser@gmail.com",
     };
     logger.info("Dummy User: ", req.user);

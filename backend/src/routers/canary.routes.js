@@ -6,6 +6,6 @@ const verifyClerkToken = require("../middlewares/auth");
 //   --- POST Routes (Action trigger karne ya data bhejne ke liye) ---
 
 // Canary deployment cycle shuru karne ke liye
-router.post("/run-canary", verifyClerkToken, triggerCanary); //(checked)
+router.post("/run", verifyClerkToken, triggerCanary); //(checked)
 
 module.exports = router;

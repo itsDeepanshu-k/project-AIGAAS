@@ -1,3 +1,6 @@
+const pythonService = require("../services/python.services");
+const logger = require("../utils/logger");
+
 // Trigger Canary (POST - Action only)
 const triggerCanary = async (req, res) => {
   try {

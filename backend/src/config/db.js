@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+const logger = require("../utils/logger");
+
 
 const connectDB = async () => {
   try {
@@ -6,9 +8,10 @@ const connectDB = async () => {
       dbName: "aigaas",
     });
     const db = server.connection;
-    console.log("MongoDB connected successfully!:", db.host, db.name, db.port);
+    logger.info("MongoDB connected successfully!:", db.host, db.name, db.port);
   } catch (err) {
-    console.error("MongoDB connection error:", err.message);
+    logger.error("MongoDB connection error:", err.message);
+    process.exit(1); //stop the app
   }
 };
 
