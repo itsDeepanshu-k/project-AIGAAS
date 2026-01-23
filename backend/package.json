@@ -19,6 +19,7 @@
     "jsonwebtoken": "^9.0.3",
     "jwks-rsa": "^3.2.1",
     "mongoose": "^9.1.5",
+    "nodemailer": "^7.0.12",
     "winston": "^3.19.0"
   }
 }

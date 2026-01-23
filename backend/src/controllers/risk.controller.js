@@ -2,6 +2,7 @@ const Model = require("../models/Model");
 const Alert = require("../models/Alert.js");
 const pythonService = require("../services/python.services.js");
 const { computeRisk } = require("../services/risk.service");
+const emailService = require("../services/email.service");
 
 exports.getRiskStatus = async (req, res) => {
   try {
@@ -16,6 +17,14 @@ exports.getRiskStatus = async (req, res) => {
 
     // 3. Risk Compute karo
     const riskAnalysis = computeRisk(metrics, model.sla);
+
+    if (riskAnalysis.riskLevel === "HIGH" || riskAnalysis.riskLevel === "CRITICAL") {
+    // Proactive Alerting
+    await emailService.sendRiskAlert(model.name, riskAnalysis);//email send
+    
+    // Yahan hum dashboard ke liye ek flag bhi bhej sakte hain
+    riskAnalysis.emailSent = true; 
+}
 
     // 4. Agar Breach hua, toh DB mein Alert save karo (for history)
     if (riskAnalysis.breaches.length > 0) {
