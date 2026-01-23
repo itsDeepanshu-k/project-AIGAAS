@@ -2,6 +2,7 @@
 node_modules/
 .env
 logs/
+reports/
 
 # Python
 __pycache__/

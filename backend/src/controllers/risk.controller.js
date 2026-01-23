@@ -1,6 +1,6 @@
 const Model = require("../models/Model");
 const Alert = require("../models/Alert.js");
-const pythonService = require("../services/python.services.js");
+const pythonService = require("../services/python.service.js");
 const { computeRisk } = require("../services/risk.service");
 const emailService = require("../services/email.service");
 

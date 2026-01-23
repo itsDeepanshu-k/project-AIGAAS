@@ -25,6 +25,10 @@ app.use("/api/canary", canaryRoutes);
 app.use("/api/models", modelRoutes);
 app.use("/api/risk", require("./routers/risk.routes.js"));
 app.use("/api/alerts", require("./routers/alerts.routes"));
+app.use("/api/alerts", require("./routers/alerts.routes"));
+app.use("/api/alerts", require("./routers/alerts.routes"));
+app.use("/api/reports", require("./routers/reports.routes"));
+
 
 
 module.exports = app;

@@ -20,6 +20,7 @@
     "jwks-rsa": "^3.2.1",
     "mongoose": "^9.1.5",
     "nodemailer": "^7.0.12",
+    "pdfkit": "^0.17.2",
     "winston": "^3.19.0"
   }
 }
