@@ -15,6 +15,9 @@ app.use(express.json());
 //mongoAtlas Connection
 connectDB();
 
+const cors = require('cors');
+app.use(cors()); // Ye sabhi frontend requests allow kar dega // AIGAAS ka port usually 8080 ya 5173 hota hai
+
 //Router
 app.get("/health", verifyClerkToken, (req, res) => {//test
   res.json({ status: "AIGAAS Control Plane OK" });
@@ -24,8 +27,6 @@ app.use("/api/monitoring", monitoringRoutes);
 app.use("/api/canary", canaryRoutes);
 app.use("/api/models", modelRoutes);
 app.use("/api/risk", require("./routers/risk.routes.js"));
-app.use("/api/alerts", require("./routers/alerts.routes"));
-app.use("/api/alerts", require("./routers/alerts.routes"));
 app.use("/api/alerts", require("./routers/alerts.routes"));
 app.use("/api/reports", require("./routers/reports.routes"));
 

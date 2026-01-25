@@ -28,7 +28,7 @@ def run_canary_cycle():
         if not canaries:
             raise RuntimeError("No canaries generated")
 
-       #local interference
+        # local inference
         predictions = []
 
         for idx, canary in enumerate(canaries, start=1):

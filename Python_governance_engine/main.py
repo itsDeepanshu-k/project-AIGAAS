@@ -49,12 +49,18 @@ def run_canary():
         raise HTTPException(status_code=500, detail=str(e))
 @app.get("/metrics/realtime")
 def realtime_metrics():
-    return compute_realtime_metrics()
+    try:
+        return compute_realtime_metrics()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/metrics/governance")
 def governance_metrics():
-    return compute_governance_metrics()
+    try:
+        return compute_governance_metrics()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/metrics/drift")
 def drift_metrics():
@@ -70,3 +76,7 @@ def bias_metrics():
         raise HTTPException(status_code=500, detail=str(e))
 
 #what if we send the alerts to email 
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

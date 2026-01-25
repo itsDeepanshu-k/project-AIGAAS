@@ -1,5 +1,6 @@
 import os
 import logging
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
@@ -68,5 +69,26 @@ def fetch_recent_predictions(limit: int = 200):
     except Exception as e:
         logger.error(f"Failed to fetch predictions: {str(e)}")
         return []
+
+
+def fetch_predictions_by_date_range(days: int = 7):
+    """
+    Fetch predictions for the last N days.
+    """
+    try:
+        collection = get_collection()
+        start_date = (datetime.utcnow() - timedelta(days=days)).isoformat()
+        
+        cursor = (
+            collection
+            .find({"timestamp": {"$gte": start_date}})
+            .sort("timestamp", DESCENDING)
+        )
+        return list(cursor)
+    except Exception as e:
+        logger.error(f"Failed to fetch range predictions: {str(e)}")
+        return []
+
+
 def get_db_collection():
     return get_collection()

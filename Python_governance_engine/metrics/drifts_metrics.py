@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 from statistics import mean
 
-from storage_layer import fetch_recent_predictions
+from storage_layer import fetch_recent_predictions, fetch_predictions_by_date_range
 
 logger = logging.getLogger(__name__)
 
@@ -66,16 +66,50 @@ def _compute_window_stats(records):
     }
 
 
+def compute_daily_trends(days: int = 7):
+    """
+    Computes daily accuracy and drift trends for the last N days.
+    """
+    records = fetch_predictions_by_date_range(days)
+    if not records:
+        return []
+
+    trends = []
+    now = datetime.utcnow()
+    
+    for i in range(days):
+        day_start = now - timedelta(days=i + 1)
+        day_end = now - timedelta(days=i)
+        
+        day_records = _filter_by_time(records, day_start, day_end)
+        stats = _compute_window_stats(day_records)
+        
+        trends.append({
+            "date": day_end.strftime("%Y-%m-%d"),
+            "accuracy": stats["accuracy"],
+            "avg_similarity": stats["avg_similarity"],
+            "avg_latency": stats["avg_latency"],
+            "count": stats["count"]
+        })
+    
+    return trends[::-1]  # Reverse to show oldest to newest
+
+
 def compute_drift_metrics():
     """
     Computes drift metrics comparing current window vs baseline window.
+    Also returns daily trends for the frontend charts.
     """
     records = fetch_recent_predictions(limit=1000)
+
+    # Compute trends
+    daily_trends = compute_daily_trends(days=7)
 
     if not records:
         return {
             "status": "no_data",
-            "message": "No governance data available yet."
+            "message": "No governance data available yet.",
+            "daily_trends": daily_trends
         }
 
     now = datetime.utcnow()
@@ -129,7 +163,8 @@ def compute_drift_metrics():
             "similarity_change": similarity_drift,
             "volume_change": volume_drift,
         },
-        "risk_level": drift_risk
+        "risk_level": drift_risk,
+        "daily_trends": daily_trends
     }
 
     logger.info(" Drift metrics computed successfully")
